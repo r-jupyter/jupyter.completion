@@ -109,7 +109,8 @@ context_calls <- function(context) {
   direct <- TRUE
   for (node in rev(context$path)) {
     name <- call_name(node$call)
-    if (name %in% c("{", "function") || is.expression(node$call)) {
+    # The arguments of a function, where it is defined, aren't a call either.
+    if (name %in% c("{", "function") || !is.call(node$call)) {
       break
     }
     if (is_operator(node$call)) {

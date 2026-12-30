@@ -30,6 +30,7 @@ test_that("brackets that are open are found", {
   expect_identical(open("f(x, { y[[1"), c("(", "{", "[", "["))
   expect_identical(open("f(x)[1] '('"), character())
   expect_identical(open(")"), character())
+  expect_identical(open("if (a) function(b, (c"), c("if(", "("))
 })
 
 test_that("the token at the cursor is found", {

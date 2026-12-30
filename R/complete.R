@@ -63,6 +63,10 @@ find_items <- function(context) {
   }
 
   node <- if (length(context$path)) context$path[[length(context$path)]]
+  # The user is naming an argument of a new function.
+  if (isTRUE(node$named) && !is.call(node$call)) {
+    return(no_items())
+  }
   extracted <- extractor_items(node, context)
   if (!is.null(extracted)) {
     return(extracted)
@@ -92,7 +96,7 @@ find_items <- function(context) {
     arguments,
     values,
     items_columns(context),
-    comparison_items(node, context),
+    comparison_items(context),
     object_items(context)
   )
 }
@@ -207,8 +211,7 @@ string_items <- function(context, call) {
       return(items)
     }
   }
-  node <- context$path[[length(context$path)]]
-  compared <- comparison_items(node, context)
+  compared <- comparison_items(context)
   if (nrow(compared)) {
     return(compared)
   }
@@ -307,7 +310,7 @@ argument_choices <- function(default, fn) {
 }
 
 # In Species == "se, or cyl %in% c(": the values of the other side.
-comparison_items <- function(node, context) {
+comparison_items <- function(context) {
   path <- rev(context$path)
   if (length(path) && call_name(path[[1L]]$call) == "c") {
     path <- path[-1L]
