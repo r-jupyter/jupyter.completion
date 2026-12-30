@@ -20,7 +20,7 @@ library(jupyter.completion)
 ```
 
 Then press Tab while you write code, or Shift + Tab to see what is at the cursor.
-There is no JupyterLab extension to install. To see what each completion is while
+JupyterLab does it without an extension. To see what each completion is while
 you choose, turn on **Show the documentation panel** in JupyterLab's settings,
 under Code Completion.
 
@@ -42,6 +42,14 @@ under Code Completion.
 It reads the whole cell with R's parser, finished or not, and looks at the
 variables of the session. It never runs your code: functions aren't called, and
 promises and active bindings aren't evaluated.
+
+### At the prompt of `browser()`
+
+While a function is stopped at `browser()`, the kernel can't answer JupyterLab, whose
+prompt completes nothing either. The extension
+[jupyterlab-r-completion](https://github.com/r-jupyter/jupyterlab-r-completion)
+changes that: Tab completes the variables of the function, and what they hold, and
+Shift + Tab shows help.
 
 ## Complete the functions of your package
 

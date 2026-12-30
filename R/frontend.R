@@ -4,7 +4,8 @@ frontend_start <- function() {
   frontend_stop()
   the$stop <- list(
     hera::on_complete_request(answer_complete),
-    hera::on_inspect_request(answer_inspect)
+    hera::on_inspect_request(answer_inspect),
+    hera::on_browser_prompt(prompt_on_browser)
   )
   invisible()
 }
@@ -14,6 +15,7 @@ frontend_stop <- function() {
     stop_handler()
   }
   the$stop <- list()
+  prompt_close()
   invisible()
 }
 
@@ -24,8 +26,8 @@ max_items <- 1000L
 # The content of a complete_reply. JupyterLab reads the types, and what each
 # completion inserts, in the metadata: an experimental part of the protocol,
 # from IPython.
-answer_complete <- function(code, cursor_pos) {
-  context <- new_context(code, cursor_pos)
+answer_complete <- function(code, cursor_pos, env = globalenv()) {
+  context <- new_context(code, cursor_pos, env)
   # Code that R can't make sense of: R's own completer may still.
   if (!context$parsed && !context$comment && !context$number) {
     return(NULL)
@@ -60,8 +62,13 @@ type_label <- function(type) {
 
 # The content of an inspect_reply. The panel next to the completions shows the
 # text, and Shift + Tab the HTML.
-answer_inspect <- function(code, cursor_pos, detail_level) {
-  popup <- find_popup(code, cursor_pos)
+answer_inspect <- function(
+  code,
+  cursor_pos,
+  detail_level = 0L,
+  env = globalenv()
+) {
+  popup <- find_popup(code, cursor_pos, env)
   if (is.null(popup)) {
     return(NULL)
   }

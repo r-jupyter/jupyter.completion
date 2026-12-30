@@ -1,10 +1,3 @@
-local_frontend <- function(env = parent.frame()) {
-  kernel <- hera::local_mock_kernel(.local_envir = env)
-  frontend_start()
-  withr::defer(frontend_stop(), envir = env)
-  kernel
-}
-
 test_that("the kernel gets the content of a complete_reply", {
   kernel <- local_frontend()
   reply <- kernel$complete("x <- 1\ncor(x, meth")
