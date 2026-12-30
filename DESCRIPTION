@@ -1,0 +1,38 @@
+Package: jupyter.completion
+Title: Code Completion That Knows the 'R' Session
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Romain", "François", email = "romain@tada.science",
+        role = c("aut", "cre")),
+    person("tada.science", role = "cph")
+  )
+Description: Complete the code of notebooks run by the 'xeus-r' kernel from
+    its context: arguments, followed through dots and methods, columns of the
+    data frame of a pipeline, members of objects, and choices of an argument.
+    Show what they are while choosing. Packages complete the arguments of
+    their own functions with methods of a generic.
+License: MIT + file LICENSE
+URL: https://github.com/r-jupyter/jupyter.completion
+BugReports: https://github.com/r-jupyter/jupyter.completion/issues
+Encoding: UTF-8
+Depends:
+    R (>= 4.6.0)
+Imports:
+    cli,
+    hera (>= 1.1.0),
+    methods,
+    rlang,
+    tools,
+    utils
+Suggests:
+    ggplot2,
+    jsonlite,
+    R6,
+    S7,
+    testthat (>= 3.0.0),
+    withr
+Remotes:
+    r-jupyter/hera
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2
