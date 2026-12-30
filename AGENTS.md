@@ -7,9 +7,10 @@ Instructions for coding agents and contributors.
 The R package `jupyter.completion`: answers `complete_request` and
 `inspect_request` of the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel,
 through `on_complete_request()` and `on_inspect_request()` of
-[hera](https://github.com/r-jupyter/hera). No frontend extension: JupyterLab's
-completer shows the types, and asks for the inspection of the completion that is
-selected.
+[hera](https://github.com/r-jupyter/hera). JupyterLab's own completer shows
+the types, and asks for the inspection of the completion that is selected. Only the
+prompt of `browser()` needs an extension,
+[jupyterlab-r-completion](https://github.com/r-jupyter/jupyterlab-r-completion).
 
 From the cursor to the reply:
 
@@ -33,6 +34,9 @@ From the cursor to the reply:
   package.
 - `R/rd.R`, `R/inspect.R`: the help of functions and arguments, and the popup.
 - `R/frontend.R`: the content of the replies.
+- `R/prompt.R`: the prompt of `browser()`, where the kernel can't read requests: the
+  frontend asks with code, as an answer to the prompt. The messages are in
+  PROTOCOL.md of jupyterlab-r-completion, which changes first.
 
 ## Build and check
 
@@ -62,6 +66,9 @@ checks it. Run R with `LANGUAGE=en`, so that messages are in English.
 - The values of environment variables are never shown.
 - The frontend asks about a completion by inserting it: `inspect_code()` must
   find what `complete_code()` inserts, with the cursor after `arg = `.
+- A question at the prompt of `browser()` leaves nothing behind: no variable, no
+  output, the same `.Last.value`, and the next step is the same. It is always
+  answered.
 - It must load and work outside a kernel.
 - `R (>= 4.6.0)` in DESCRIPTION and the oldest R in
   `.github/workflows/R-CMD-check.yaml` change together.

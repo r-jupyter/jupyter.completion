@@ -34,5 +34,10 @@ Suggests:
 Remotes:
     r-jupyter/hera
 Config/testthat/edition: 3
+Config/jupyter/feature: Code completion at the browser() prompt
+Config/jupyter/capability: r-jupyter.completion
+Config/jupyter/protocols: 1
+Config/jupyter/extension: jupyterlab-r-completion
+Config/jupyter/extension-required: false
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2

@@ -35,3 +35,10 @@ local_completion <- function(fun, handler, env = parent.frame()) {
   previous <- register_completion(fun, handler)
   withr::defer(register_completion(fun, previous), envir = env)
 }
+
+local_frontend <- function(env = parent.frame()) {
+  kernel <- hera::local_mock_kernel(.local_envir = env)
+  frontend_start()
+  withr::defer(frontend_stop(), envir = env)
+  kernel
+}
