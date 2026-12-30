@@ -14,6 +14,19 @@ test_that("unfinished code is finished", {
   expect_identical(parsed("a |> f(b^")[[1]], quote(f(a, .__cursor__.)))
 })
 
+test_that("conditions, loops and functions get a body", {
+  finished <- function(code) deparse1(parsed(code)[[1]])
+  expect_identical(finished("if (a^"), "if (.__cursor__.) NULL")
+  expect_identical(finished("if (a^)\n) wrong"), "if (.__cursor__.) NULL")
+  expect_identical(finished("while (f(a^"), "while (f(.__cursor__.)) NULL")
+  expect_identical(finished("for (i in a^"), "for (i in .__cursor__.) NULL")
+  expect_length(parsed("f <- function(x = a^"), 1L)
+})
+
+test_that("a word just after the cursor is left out", {
+  expect_identical(parsed("f(^abc, b)")[[1]], quote(f(.__cursor__., b)))
+})
+
 test_that("what follows is used when it closes the call, and only then", {
   # Another cell line that doesn't close the call.
   exprs <- parsed("f(a^\ng <- 1")

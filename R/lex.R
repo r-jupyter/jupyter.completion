@@ -52,21 +52,28 @@ lex <- function(code) {
   )
 }
 
-closing <- c("(" = ")", "[" = "]", "{" = "}")
+# "if(" stands for the parenthesis of if, for, while and function, which want
+# something after them.
+closing <- c("(" = ")", "[" = "]", "{" = "}", "if(" = ") NULL")
+control <- c("if", "for", "while", "function", "\\")
 
-# The brackets that tokens leave open, after those in `open`: NULL when one
-# closes another.
-open_brackets <- function(tokens, open = character()) {
-  for (bracket in tokens$text[tokens$type == "bracket"]) {
+closes <- function(open, bracket) {
+  startsWith(closing[[open]], bracket)
+}
+
+# The brackets that tokens leave open. One that closes another kind is left
+# out: the code is wrong already, and R's parser says so.
+open_brackets <- function(tokens) {
+  open <- character()
+  for (i in which(tokens$type == "bracket")) {
+    bracket <- tokens$text[[i]]
     if (bracket %in% names(closing)) {
+      if (bracket == "(" && i > 1L && tokens$text[[i - 1L]] %in% control) {
+        bracket <- "if("
+      }
       open <- c(open, bracket)
-    } else if (
-      length(open) && identical(closing[[open[length(open)]]], bracket)
-    ) {
+    } else if (length(open) && closes(open[[length(open)]], bracket)) {
       open <- open[-length(open)]
-    } else {
-      # Of code that is wrong already: R's parser says so.
-      next
     }
   }
   open
@@ -93,7 +100,10 @@ cursor_at <- function(code, cursor) {
     before = prefix,
     after = suffix
   )
+  # A name that the cursor is in, or just before, is being replaced.
+  following <- "(*UCP)^[\\p{L}\\p{N}._]+"
   if (!n) {
+    at$after <- sub(following, "", suffix, perl = TRUE)
     return(at)
   }
 
@@ -106,7 +116,7 @@ cursor_at <- function(code, cursor) {
     at$token <- text
     at$start <- last$start - 1L
     at$before <- substr(code, 1L, at$start)
-    at$after <- sub("(*UCP)^[\\p{L}\\p{N}._]+", "", suffix, perl = TRUE)
+    at$after <- sub(following, "", suffix, perl = TRUE)
   } else if (last$type %in% c("string_open", "backtick_open", "raw_open")) {
     opening <- if (last$type == "raw_open") {
       regmatches(text, regexpr("^[rR][\"']-*[(\\[{]", text, perl = TRUE))
@@ -126,6 +136,8 @@ cursor_at <- function(code, cursor) {
     }
   } else if (last$type == "number" && touches) {
     at$number <- TRUE
+  } else {
+    at$after <- sub(following, "", suffix, perl = TRUE)
   }
 
   at

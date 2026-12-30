@@ -13,7 +13,7 @@ data_expressions <- function(context) {
   found <- list()
   for (node in rev(context$path)) {
     name <- call_name(node$call)
-    if (name == "{") {
+    if (name == "{" || !is.call(node$call)) {
       break
     }
     if (name == "+" && node$index == 3L) {

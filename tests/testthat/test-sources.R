@@ -41,3 +41,16 @@ test_that("nothing is completed in comments and numbers", {
   expect_identical(completions("# mea"), character())
   expect_identical(completions("12"), character())
 })
+
+test_that("the names of the arguments of a new function are the user's", {
+  expect_identical(completions("f <- function(mea"), character())
+  expect_identical(completions("f <- function(x, mea^, y) x"), character())
+  expect_true("mean" %in% completions("f <- function(x = mea"))
+  expect_null(popup("f <- function(not_a_variable"))
+})
+
+test_that("a string on its own can be a file", {
+  withr::local_dir(withr::local_tempdir())
+  file.create("here.txt")
+  expect_identical(completions("'he"), "here.txt")
+})

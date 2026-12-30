@@ -39,13 +39,14 @@ code_until_closed <- function(after, open) {
     bracket <- tokens$text[[i]]
     if (bracket %in% names(closing)) {
       level <- c(level, bracket)
-    } else if (bracket == closing[[level[length(level)]]]) {
+    } else if (closes(level[[length(level)]], bracket)) {
       level <- level[-length(level)]
     } else {
       return(missing)
     }
     if (!length(level)) {
-      return(c(substr(after, 1L, tokens$end[[i]]), missing))
+      body <- if (open[[1L]] == "if(") " NULL"
+      return(c(paste0(substr(after, 1L, tokens$end[[i]]), body), missing))
     }
   }
   missing
